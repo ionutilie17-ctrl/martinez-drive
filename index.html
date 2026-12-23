@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14283f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Martinez Drive">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Martinez Drive</title>
+<style>
+:root{--navy:#14283f;--blue:#284765;--bg:#f3f6fa;--card:#fff;--text:#172536;--muted:#718096;--green:#16794b;--line:#e4eaf1;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+header{background:var(--navy);color:white;padding:calc(18px + env(safe-area-inset-top)) 18px 22px;border-radius:0 0 24px 24px}
+.brand{font-size:12px;letter-spacing:2px;opacity:.75;font-weight:700}.heading{font-size:27px;font-weight:800;margin:5px 0 2px}.sub{font-size:13px;opacity:.75}
+main{max-width:760px;margin:auto;padding:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 2px 8px #13283f08}
+.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:23px;margin-top:5px}.stat span{font-size:12px;color:var(--muted)}
+h2{font-size:18px;margin:22px 2px 10px}.panel h3{margin:0 0 12px;font-size:16px}
+label{display:block;font-size:13px;font-weight:650;margin:12px 0 6px}
+input{width:100%;padding:13px;border:1px solid #d6dee8;border-radius:11px;font-size:16px;background:white;color:var(--text)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:0;border-radius:12px;padding:13px 15px;font-weight:750;font-size:15px;cursor:pointer}
+.primary{background:var(--navy);color:white;width:100%;margin-top:15px}.secondary{background:#eaf0f6;color:var(--navy)}.danger{background:#fff0ef;color:var(--red)}
+.tabs{display:flex;gap:8px;overflow:auto;margin:15px 0}.tab{background:#e8eef5;color:#43556a;white-space:nowrap}.tab.active{background:var(--navy);color:white}
+.entry{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}.entry:last-child{border:0}.entry b{display:block}.entry small{color:var(--muted)}.entry .right{text-align:right;white-space:nowrap}.empty{color:var(--muted);font-size:14px;padding:12px 0}
+.actions{display:flex;gap:7px;margin-top:8px}.actions button{padding:7px 10px;font-size:12px}
+.hidden{display:none!important}.note{font-size:12px;color:var(--muted);line-height:1.5}.monthline{display:flex;align-items:center;justify-content:space-between;gap:10px}.monthline input{max-width:175px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
+@media(min-width:600px){main{padding:22px}.stat strong{font-size:27px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">MARTINEZ DRIVE</div>
+  <div class="heading">Jurnalul tău de drum</div>
+  <div class="sub">Evidență zilnică Bolt / Uber</div>
+</header>
+<main>
+  <div class="monthline">
+    <h2 style="margin:8px 0">Rezumat lunar</h2>
+    <input id="monthFilter" type="month" aria-label="Alege luna">
+  </div>
+  <section class="grid">
+    <div class="stat"><small>Kilometri parcurși</small><strong id="sKm">0 km</strong><span>în luna selectată</span></div>
+    <div class="stat"><small>Încasări cash + card</small><strong id="sIncome">0 lei</strong><span>fără tips</span></div>
+    <div class="stat"><small>Tips</small><strong id="sTips">0 lei</strong><span>evidențiate separat</span></div>
+    <div class="stat"><small>Total cu tips</small><strong id="sTotal">0 lei</strong><span>încasări + tips</span></div>
+  </section>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="add">＋ Adaugă zi</button>
+    <button class="tab" data-tab="history">Istoric</button>
+    <button class="tab" data-tab="backup">Backup</button>
+  </div>
+
+  <section id="addView" class="panel">
+    <h3 id="formTitle">Înregistrează o zi de lucru</h3>
+    <form id="entryForm">
+      <input id="entryId" type="hidden">
+      <label for="date">Data</label><input id="date" type="date" required>
+      <div class="row">
+        <div><label for="startKm">Km la început</label><input id="startKm" type="number" min="0" step="1" inputmode="numeric" placeholder="Ex. 200000" required></div>
+        <div><label for="endKm">Km la final</label><input id="endKm" type="number" min="0" step="1" inputmode="numeric" placeholder="Ex. 200145" required></div>
+      </div>
+      <div class="stat" style="margin-top:12px;background:#f7fafc">
+        <small>Kilometri calculați automat</small><strong id="previewKm">— km</strong>
+      </div>
+      <label for="income">Încasări cash + card (lei)</label><input id="income" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ex. 320" required>
+      <label for="tips">Tips (lei)</label><input id="tips" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ex. 25" value="0" required>
+      <button class="primary" type="submit" id="saveBtn">Salvează ziua</button>
+      <button class="secondary hidden" type="button" id="cancelEdit" style="width:100%;margin-top:8px">Renunță la editare</button>
+    </form>
+    <p class="note">Tips se trece separat și nu se include în suma cash + card. O zi fără activitate nu trebuie înregistrată.</p>
+  </section>
+
+  <section id="historyView" class="panel hidden">
+    <h3>Istoricul înregistrărilor</h3>
+    <div id="historyList"></div>
+  </section>
+
+  <section id="backupView" class="panel hidden">
+    <h3>Backup și restaurare</h3>
+    <p class="note">Datele se păstrează în memoria locală a browserului de pe acest iPhone. Exportă periodic backup-ul și păstrează fișierul în aplicația Fișiere sau iCloud Drive. Dacă ștergi datele browserului ori pierzi telefonul fără backup, înregistrările se pot pierde.</p>
+    <button class="primary" id="exportBtn">Descarcă backup (JSON)</button>
+    <label for="importFile">Restaurează un backup existent</label>
+    <input id="importFile" type="file" accept=".json,application/json">
+    <p class="note" id="backupStatus" aria-live="polite"></p>
+  </section>
+</main>
+<footer>Martinez Drive · Datele rămân pe dispozitivul tău</footer>
+<script>
+const KEY='martinez-drive-entries-v1';
+let entries=loadEntries();
+const $=id=>document.getElementById(id);
+function loadEntries(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function saveEntries(){localStorage.setItem(KEY,JSON.stringify(entries))}
+function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function lei(n){return (Number(n)||0).toLocaleString('ro-RO',{minimumFractionDigits:2,maximumFractionDigits:2})+' lei'}
+function kmFmt(n){return (Number(n)||0).toLocaleString('ro-RO')+' km'}
+function monthOf(date){return date.slice(0,7)}
+function selectedMonth(){return $('monthFilter').value||today().slice(0,7)}
+function filtered(){return entries.filter(e=>monthOf(e.date)===selectedMonth()).sort((a,b)=>b.date.localeCompare(a.date))}
+function render(){
+ const list=filtered();
+ const km=list.reduce((s,e)=>s+(Number(e.endKm)-Number(e.startKm)),0);
+ const income=list.reduce((s,e)=>s+Number(e.income),0);
+ const tips=list.reduce((s,e)=>s+Number(e.tips),0);
+ $('sKm').textContent=kmFmt(km);$('sIncome').textContent=lei(income);$('sTips').textContent=lei(tips);$('sTotal').textContent=lei(income+tips);
+ $('historyList').innerHTML='';
+ if(!list.length){$('historyList').innerHTML='<div class="empty">Nu ai înregistrări pentru luna selectată.</div>';return}
+ list.forEach(e=>{
+  const kmDay=Number(e.endKm)-Number(e.startKm);
+  const el=document.createElement('div');el.className='entry';
+  const left=document.createElement('div');
+  const date=document.createElement('b');date.textContent=new Date(e.date+'T12:00:00').toLocaleDateString('ro-RO',{day:'2-digit',month:'long',year:'numeric'});
+  const detail=document.createElement('small');detail.textContent=`${Number(e.startKm).toLocaleString('ro-RO')} → ${Number(e.endKm).toLocaleString('ro-RO')} km · ${kmFmt(kmDay)}`;
+  left.append(date,document.createElement('br'),detail);
+  const right=document.createElement('div');right.className='right';
+  const money=document.createElement('b');money.textContent=lei(e.income);
+  const tip=document.createElement('small');tip.textContent='Tips: '+lei(e.tips);
+  const actions=document.createElement('div');actions.className='actions';
+  const edit=document.createElement('button');edit.className='secondary';edit.textContent='Editează';edit.onclick=()=>editEntry(e.id);
+  const del=document.createElement('button');del.className='danger';del.textContent='Șterge';del.onclick=()=>deleteEntry(e.id);
+  actions.append(edit,del);right.append(money,document.createElement('br'),tip,actions);el.append(left,right);$('historyList').append(el);
+ });
+}
+function switchTab(tab){
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ ['add','history','backup'].forEach(t=>$(t+'View').classList.toggle('hidden',t!==tab));
+ if(tab==='history')render();
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+function preview(){const a=Number($('startKm').value),b=Number($('endKm').value);$('previewKm').textContent=($('startKm').value!==''&&$('endKm').value!==''&&b>=a)?kmFmt(b-a):'— km'}
+$('startKm').addEventListener('input',preview);$('endKm').addEventListener('input',preview);
+function resetForm(){$('entryForm').reset();$('date').value=today();$('tips').value='0';$('entryId').value='';$('formTitle').textContent='Înregistrează o zi de lucru';$('saveBtn').textContent='Salvează ziua';$('cancelEdit').classList.add('hidden');preview()}
+$('entryForm').addEventListener('submit',ev=>{
+ ev.preventDefault();
+ const date=$('date').value,startKm=Number($('startKm').value),endKm=Number($('endKm').value),income=Number($('income').value),tips=Number($('tips').value);
+ if(endKm<startKm){alert('Kilometrajul final trebuie să fie cel puțin egal cu cel de început.');return}
+ if([startKm,endKm,income,tips].some(v=>!Number.isFinite(v)||v<0)){alert('Verifică valorile introduse.');return}
+ const id=$('entryId').value||((crypto.randomUUID&&crypto.randomUUID())||String(Date.now()));
+ const item={id,date,startKm,endKm,income,tips};
+ const idx=entries.findIndex(e=>e.id===id);
+ if(idx>=0)entries[idx]=item;else entries.push(item);
+ // Keep one entry per date: replace any other entry for that date.
+ entries=entries.filter(e=>e.date!==date||e.id===id);
+ saveEntries();$('monthFilter').value=monthOf(date);resetForm();render();switchTab('history');
+});
+function editEntry(id){const e=entries.find(x=>x.id===id);if(!e)return;switchTab('add');$('entryId').value=e.id;$('date').value=e.date;$('startKm').value=e.startKm;$('endKm').value=e.endKm;$('income').value=e.income;$('tips').value=e.tips;$('formTitle').textContent='Editează înregistrarea';$('saveBtn').textContent='Salvează modificările';$('cancelEdit').classList.remove('hidden');preview()}
+function deleteEntry(id){if(!confirm('Ștergi această înregistrare?'))return;entries=entries.filter(e=>e.id!==id);saveEntries();render()}
+$('cancelEdit').addEventListener('click',resetForm);
+$('monthFilter').value=today().slice(0,7);$('monthFilter').addEventListener('change',render);
+$('exportBtn').addEventListener('click',()=>{
+ const data={app:'Martinez Drive',version:1,exportedAt:new Date().toISOString(),entries};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='martinez-drive-backup-'+today()+'.json';a.click();URL.revokeObjectURL(url);
+ $('backupStatus').textContent='Backup pregătit. Verifică fișierul în Descărcări / Fișiere.';
+});
+$('importFile').addEventListener('change',async ev=>{
+ const file=ev.target.files[0];if(!file)return;
+ try{
+  const data=JSON.parse(await file.text());const imported=Array.isArray(data)?data:data.entries;
+  if(!Array.isArray(imported)||!imported.every(e=>e&&e.date&&Number.isFinite(Number(e.startKm))&&Number.isFinite(Number(e.endKm))&&Number.isFinite(Number(e.income))&&Number.isFinite(Number(e.tips))))throw new Error('Format invalid');
+  if(!confirm('Restaurarea va înlocui înregistrările existente pe acest telefon. Continui?'))return;
+  entries=imported.map(e=>({...e,id:e.id||((crypto.randomUUID&&crypto.randomUUID())||String(Date.now()+Math.random()))}));
+  saveEntries();render();$('backupStatus').textContent='Backup restaurat cu succes.';switchTab('history');
+ }catch(err){$('backupStatus').textContent='Nu am putut citi backup-ul. Alege un fișier Martinez Drive valid.'}
+ ev.target.value='';
+});
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+$('date').value=today();render();
+</script>
+</body></html>
